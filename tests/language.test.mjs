@@ -141,7 +141,29 @@ test('translations preserve interpolation placeholders', () => {
 
 test('all literal UI translation keys have English coverage', () => {
   const brands = new Set(['Notes', 'Premium'])
-  for (const file of ['app/page.tsx', 'app/notes/[id]/page.tsx', 'components/DashboardNotes.tsx', 'components/ApplicationSettings.tsx', 'components/NewNoteButton.tsx', 'components/DeleteAccountDialog.tsx', 'components/DeletedNoteCard.tsx']) {
+  for (const file of [
+    'app/page.tsx',
+    'app/notes/[id]/page.tsx',
+    'components/DashboardNotes.tsx',
+    'components/ApplicationSettings.tsx',
+    'components/NewNoteButton.tsx',
+    'components/DeleteAccountDialog.tsx',
+    'components/DeletedNoteCard.tsx',
+    'components/home/LoginView.tsx',
+    'components/home/DashboardNavbar.tsx',
+    'components/home/PageListDrawer.tsx',
+    'components/home/SearchFilterToolbar.tsx',
+    'components/home/ActiveNotesView.tsx',
+    'components/home/TrashNotesView.tsx',
+    'components/home/CollaboratorSection.tsx',
+    'components/home/NoteEditorModal.tsx',
+    'components/home/PremiumModals.tsx',
+    'components/home/AccountSettingsModal.tsx',
+    'components/home/ConfirmationModals.tsx',
+    'lib/accent-colors.ts',
+    'lib/useDashboardSync.ts',
+    'lib/useNoteActions.ts',
+  ]) {
     const source = ts.createSourceFile(file, readFileSync(resolve(root, file), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
     function visit(node) {
       if (ts.isCallExpression(node) && node.expression.getText(source) === 't' && ts.isStringLiteral(node.arguments[0])) {

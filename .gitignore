@@ -35,8 +35,8 @@ yarn-error.log*
 !.env.example
 
 # vercel
-.vercel
+.vercela
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+next-env.d.tsa

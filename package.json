@@ -10,12 +10,12 @@
     "test:language": "node --test tests/language.test.mjs",
     "test:folders": "node --test tests/new-note-folder.test.mjs",
     "test:motion": "node --test tests/motion.test.mjs",
-        "test:account": "node --test tests/account-deletion-server.test.mjs tests/account-deletion-dialog.test.mjs tests/account-deletion-client.test.mjs tests/account-deletion-editors.test.mjs",
-        "test:account:database": "node --test tests/account-deletion-database.test.mjs"
+    "test:account": "node --test tests/account-deletion-server.test.mjs tests/account-deletion-dialog.test.mjs tests/account-deletion-client.test.mjs tests/account-deletion-editors.test.mjs",
+    "test:account:database": "node --test tests/account-deletion-database.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-icons": "^5.7.0"
@@ -26,7 +26,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
