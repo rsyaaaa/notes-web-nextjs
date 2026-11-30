@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import Image from 'next/image'
-import { HiStar, HiOutlineExclamation, HiOutlineChevronLeft, HiOutlineChevronDown, HiOutlineFolder, HiOutlineMail, HiOutlineUsers, HiOutlineTrash, HiOutlineCheck } from 'react-icons/hi'
+import { HiStar, HiOutlineExclamation, HiOutlineChevronLeft, HiOutlineChevronDown, HiOutlineFolder, HiOutlineMail, HiOutlineUsers, HiOutlineTrash, HiOutlineCheck, HiOutlinePlus } from 'react-icons/hi'
 import { BsPin, BsPinFill } from 'react-icons/bs'
 import { ImSpinner2 } from 'react-icons/im'
 import { supabase, supabaseConfigReady } from '@/lib/supabaseClient'
@@ -116,6 +116,8 @@ function NoteDetailContent({ isNewOverride = false }: { isNewOverride?: boolean 
   const [showShareModal, setShowShareModal] = useState(false)
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [showFolderPicker, setShowFolderPicker] = useState(false)
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false)
+  const [newFolderName, setNewFolderName] = useState('')
   const sharePresence = useAnimatedPresence(showShareModal)
   const colorPickerPresence = useAnimatedPresence(showColorPicker)
   const folderPickerPresence = useAnimatedPresence(showFolderPicker)
@@ -1264,13 +1266,22 @@ function NoteDetailContent({ isNewOverride = false }: { isNewOverride?: boolean 
               </button>
 
               {folderPickerPresence.isPresent && (
-                <div
-                  data-motion-kind="popover"
-                  data-motion-state={folderPickerPresence.isExiting ? 'closing' : 'open'}
-                  inert={folderPickerPresence.isExiting}
-                  className={`motion-popover absolute left-0 top-[calc(100%+6px)] z-50 min-w-44 rounded-[14px] border p-1.5 shadow-xl backdrop-blur-xl ${isDarkMode ? 'border-[#3a3a3e] bg-[#252527]/95' : 'border-[#e0e0e0] bg-white/95'
-                    }`}
-                >
+                <>
+                  <div
+                    className="fixed inset-0 z-40 bg-transparent"
+                    onClick={() => {
+                      setShowFolderPicker(false)
+                      setIsCreatingFolder(false)
+                    }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    data-motion-kind="popover"
+                    data-motion-state={folderPickerPresence.isExiting ? 'closing' : 'open'}
+                    inert={folderPickerPresence.isExiting}
+                    className={`motion-popover absolute left-0 top-[calc(100%+6px)] z-50 min-w-52 rounded-[14px] border p-1.5 shadow-xl backdrop-blur-xl ${isDarkMode ? 'border-[#3a3a3e] bg-[#252527]/95' : 'border-[#e0e0e0] bg-white/95'
+                      }`}
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -1311,8 +1322,81 @@ function NoteDetailContent({ isNewOverride = false }: { isNewOverride?: boolean 
                         {folder.name}
                       </button>
                     ))}
+                    {isOwner && (
+                      <>
+                        <div className={`my-1 h-px ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`} />
+                        {isCreatingFolder ? (
+                          <form
+                            onSubmit={async (e) => {
+                              e.preventDefault()
+                              const trimmed = newFolderName.trim()
+                              if (!trimmed || !user) return
+                              const { data, error } = await supabase
+                                .from('note_folders')
+                                .insert({ user_id: user.id, name: trimmed })
+                                .select('id, name')
+                                .maybeSingle()
+                              if (!error && data) {
+                                setFolders((prev) => [...prev, data].sort((a, b) => a.name.localeCompare(b.name)))
+                                const val = String(data.id)
+                                setFolderId(val)
+                                setNewFolderName('')
+                                setIsCreatingFolder(false)
+                                setShowFolderPicker(false)
+                                void saveNote({ folderId: val })
+                              }
+                            }}
+                            className="p-1"
+                          >
+                            <input
+                              autoFocus
+                              required
+                              maxLength={80}
+                              aria-label={t('Nama folder baru')}
+                              value={newFolderName}
+                              onChange={(e) => setNewFolderName(e.target.value)}
+                              placeholder={t('Nama folder')}
+                              style={{ color: isDarkMode ? '#f5f5f7' : '#1d1d1f' }}
+                              className={`h-8 w-full rounded-[8px] border px-2.5 text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-[#0071e3] ${
+                                isDarkMode
+                                  ? 'border-white/15 bg-[#1d1d1f] text-[#f5f5f7] placeholder:text-[#9b9ba1]'
+                                  : 'border-[#e0e0e0] bg-white text-[#1d1d1f] placeholder:text-[#7a7a7a]'
+                              }`}
+                            />
+                            <div className="mt-1.5 flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsCreatingFolder(false)
+                                  setNewFolderName('')
+                                }}
+                                className="px-2 py-1 text-[11px] text-[#7a7a7a] active:scale-95"
+                              >
+                                {t('Batal')}
+                              </button>
+                              <button
+                                type="submit"
+                                className="rounded-full bg-[#0066cc] px-2.5 py-1 text-[11px] font-medium text-white active:scale-95"
+                              >
+                                {t('Buat')}
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setIsCreatingFolder(true)}
+                            className="flex w-full items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-left text-[12px] font-medium text-[#0066cc] hover:bg-[#0066cc]/10 active:scale-[0.98]"
+                          >
+                            <HiOutlinePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{t('Buat folder baru')}</span>
+                          </button>
+                        )}
+                      </>
+                    )}
                   </div>
-                )}
+                </>
+              )}
               </div>
             ) : (
               <div />

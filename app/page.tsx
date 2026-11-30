@@ -464,7 +464,15 @@ function HomeContent() {
           onChangeTitle={(val) => { setTitle(val); setIsEditorDirty(true); setSaveStatus('idle') }}
           onChangeContent={(val) => { setContent(val); setIsEditorDirty(true); setSaveStatus('idle') }}
           onChangeAccentColor={(val) => { setAccentColor(val); setIsEditorDirty(true); setSaveStatus('idle') }}
-          onSelectFolder={(val) => { setSelectedFolderId(val); setIsEditorDirty(true); setSaveStatus('idle') }}
+          onSelectFolder={(val) => {
+            setSelectedFolderId(val)
+            setIsEditorDirty(true)
+            setSaveStatus('idle')
+            if (editingNoteId !== null || title.trim() || content.trim()) {
+              void saveEditorDraft({ title, content, accentColor, folderId: val })
+            }
+          }}
+          onRefreshFolders={fetchFolders}
           onSetIsFolderMenuOpen={setIsFolderMenuOpen} onCloseFilterFolderMenu={() => setIsFilterFolderOpen(false)}
           onChangeInviteEmail={setInviteEmail} onInviteCollaborator={inviteCollaborator} onRemoveCollaborator={handleRemoveCollaborator}
           onSubmit={handleSaveNote} onClose={closeNoteForm}
